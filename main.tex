@@ -1033,11 +1033,101 @@ quyết định định giá thực tế.
 % =========================================================================
 \chapter{Triển khai Hai Hệ thống trên Render}
 
+Hai ứng dụng được triển khai từ cùng repository GitHub bằng tệp
+\texttt{render.yaml}. Mỗi thư mục dự án được cấu hình thành một Web Service
+Python riêng, cài thư viện từ \texttt{requirements-render.txt} và khởi động
+bằng Gunicorn trên cổng do biến môi trường \texttt{PORT} cung cấp.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|
+    >{\raggedright\arraybackslash}p{3.1cm}|
+    >{\raggedright\arraybackslash}X|
+    >{\raggedright\arraybackslash}p{4.4cm}|}
+\hline
+\textbf{Hệ thống} & \textbf{Địa chỉ công khai} & \textbf{Endpoint dự đoán} \\ \hline
+Diabetes Predictions &
+\url{https://diabetes-predictions-qr6b.onrender.com/} &
+\texttt{POST /diabetes/v1/predict} \\ \hline
+House Price Predictions &
+\url{https://house-price-predictions-xacl.onrender.com/} &
+\texttt{POST /predict} \\ \hline
+\end{tabularx}
+\caption{Địa chỉ hai dịch vụ sau khi triển khai trên Render}
+\label{tab:render_services}
+\end{table}
+
 \section{Triển khai Diabetes Predictions trên Render}
+
+Ứng dụng được truy cập tại
+\href{https://diabetes-predictions-qr6b.onrender.com/}
+{\texttt{diabetes-predictions-qr6b.onrender.com}}. Giao diện nhận ba đầu vào
+\texttt{Glucose}, \texttt{BMI}, \texttt{Age}; kết quả gồm nhãn dự đoán, độ
+tin cậy, mức nguy cơ, khuyến nghị và số lượng node/edge của Knowledge Graph.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=0.62\textwidth]{images/render_diabetes_web.png}
+\caption{Giao diện Diabetes Predictions sau khi triển khai trên Render}
+\label{fig:render_diabetes_web}
+\end{figure}
 
 \section{Triển khai House Price Predictions trên Render}
 
+Ứng dụng được truy cập tại
+\href{https://house-price-predictions-xacl.onrender.com/}
+{\texttt{house-price-predictions-xacl.onrender.com}}. Người dùng nhập các
+thuộc tính vật lý, pháp lý và thông tin vị trí. Hệ thống trả giá dự đoán theo
+đơn vị tỷ VNĐ, đơn giá trên mét vuông, Knowledge Graph và kịch bản vay tham
+khảo.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=0.52\textwidth]{images/render_house_web.png}
+\caption{Giao diện House Price Predictions sau khi triển khai trên Render}
+\label{fig:render_house_web}
+\end{figure}
+
+\section{Hiển thị trên thiết bị di động}
+
+Hai giao diện sử dụng bố cục responsive nên có thể thao tác trực tiếp bằng
+trình duyệt điện thoại. Các trường nhập liệu và phần kết quả được chuyển thành
+một cột để phù hợp với màn hình hẹp.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.42\textwidth}
+    \centering
+    \safeincludegraphics[height=0.40\textheight]{images/render_diabetes_mobile.png}
+    \caption{Diabetes Predictions}
+    \label{fig:render_diabetes_mobile}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.42\textwidth}
+    \centering
+    \safeincludegraphics[height=0.40\textheight]{images/render_house_mobile.png}
+    \caption{House Price Predictions}
+    \label{fig:render_house_mobile}
+\end{subfigure}
+\caption{Giao diện hai hệ thống trên trình duyệt di động}
+\label{fig:render_mobile}
+\end{figure}
+
 \section{Kiểm thử sau triển khai}
+
+Ngày 26/08/2026, hai endpoint trạng thái được gọi trực tiếp trên môi trường
+Render và đều trả mã trạng thái thành công cùng trường \texttt{status=ok}:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \url{https://diabetes-predictions-qr6b.onrender.com/health}: công bố hai khả năng \texttt{prediction} và \texttt{knowledge\_graph}.
+    \item \url{https://house-price-predictions-xacl.onrender.com/health}: xác nhận mô hình \texttt{Gradient Boosting} và ba khả năng \texttt{prediction}, \texttt{knowledge\_graph}, \texttt{financing\_scenario}.
+\end{itemize}
+
+Kết quả trên cho thấy cả hai model artifact được nạp thành công và các Flask
+API đã hoạt động trên môi trường triển khai, không chỉ trong notebook hoặc máy
+cục bộ.
 
 \newpage
 
@@ -1055,12 +1145,11 @@ liệu bảng, sau đó đóng gói mô hình và cung cấp API dự đoán:
     \item \textbf{Knowledge Graph:} cả hai API đều trả ontology và graph động. Diabetes liên kết hồ sơ--chỉ số--nguy cơ--hành động an toàn; House Price liên kết bất động sản--vị trí--định giá--tiện ích cần kiểm tra--kịch bản tài chính minh họa.
 \end{enumerate}
 
-Hai hệ thống hiện phù hợp với mục đích học tập, chưa nên dùng cho quyết định y
-tế hoặc tài chính. Với Diabetes, các bước tiếp theo là đưa việc chọn đặc trưng
-vào cross-validation, hiệu chỉnh xác suất và cải thiện Recall. Với House Price,
-cần bổ sung thông tin vị trí, thay cách mã hóa danh mục và đánh giá theo khu vực
-hoặc thời gian. Phần Render sẽ được cập nhật sau khi hai dịch vụ có URL công
-khai và được kiểm thử lại.
+Hai hệ thống đã được triển khai và kiểm thử trên Render, nhưng vẫn chỉ phù hợp
+với mục đích học tập, chưa nên dùng cho quyết định y tế hoặc tài chính. Với
+Diabetes, các bước tiếp theo là đưa việc chọn đặc trưng vào cross-validation,
+hiệu chỉnh xác suất và cải thiện Recall. Với House Price, cần bổ sung thông tin
+vị trí, thay cách mã hóa danh mục và đánh giá theo khu vực hoặc thời gian.
 
 % =========================================================================
 % TÀI LIỆU THAM KHẢO
