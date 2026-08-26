@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2056d8">
+  <title>Dự đoán nguy cơ tiểu đường</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      color: #162033;
+      background: linear-gradient(145deg, #edf3ff, #f8fafc);
+    }
+
+    main {
+      width: min(100%, 680px);
+      padding: clamp(22px, 5vw, 38px);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 18px 50px rgba(22, 32, 51, 0.13);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(25px, 6vw, 35px);
+      line-height: 1.15;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: #596579;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 6px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #c9d1de;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    input:focus {
+      outline: 3px solid rgba(32, 86, 216, 0.18);
+      border-color: #2056d8;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #2056d8;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.65; cursor: wait; }
+
+    #result {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #eef4ff;
+      line-height: 1.55;
+    }
+
+    .knowledge-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid #d9e2f3;
+      border-radius: 12px;
+      background: #f8fbff;
+    }
+
+    .knowledge-panel[hidden] { display: none; }
+
+    .knowledge-panel h2 { margin: 0 0 10px; font-size: 19px; }
+
+    .knowledge-panel ul { margin: 8px 0 14px; padding-left: 20px; }
+
+    .graph-nodes { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .graph-node {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #e5edff;
+      color: #1f4698;
+      font-size: 13px;
+    }
+
+    .warning {
+      margin: 18px 0 0;
+      color: #70798c;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Đánh giá nguy cơ tiểu đường</h1>
+    <p class="intro">Nhập ba thông số để mô hình được chọn bằng cross-validation thực hiện dự đoán.</p>
+
+    <form id="predictionForm">
+      <label for="glucose">Glucose (mg/dL)</label>
+      <input id="glucose" type="number" min="1" max="300" step="0.1" value="100" required>
+
+      <label for="bmi">BMI (kg/m²)</label>
+      <input id="bmi" type="number" min="1" max="100" step="0.1" value="30" required>
+
+      <label for="age">Tuổi</label>
+      <input id="age" type="number" min="1" max="120" step="1" value="29" required>
+
+      <button id="predictButton" type="submit">Dự đoán</button>
+    </form>
+
+    <div id="result" role="status" aria-live="polite"></div>
+    <section id="knowledgePanel" class="knowledge-panel" hidden>
+      <h2>Knowledge Graph và khuyến nghị</h2>
+      <p id="riskSummary"></p>
+      <ul id="recommendationList"></ul>
+      <details>
+        <summary id="graphSummary">Xem các thực thể trong graph</summary>
+        <div id="graphNodes" class="graph-nodes"></div>
+      </details>
+      <p id="medicalDisclaimer" class="warning"></p>
+    </section>
+    <p class="warning">Kết quả chỉ phục vụ mục đích học tập và không thay thế tư vấn hoặc chẩn đoán y tế.</p>
+  </main>
+
+  <script>
+    const form = document.getElementById("predictionForm");
+    const button = document.getElementById("predictButton");
+    const result = document.getElementById("result");
+    const knowledgePanel = document.getElementById("knowledgePanel");
+    const riskSummary = document.getElementById("riskSummary");
+    const recommendationList = document.getElementById("recommendationList");
+    const graphSummary = document.getElementById("graphSummary");
+    const graphNodes = document.getElementById("graphNodes");
+    const medicalDisclaimer = document.getElementById("medicalDisclaimer");
+
+    function renderKnowledge(data) {
+      const graph = data.knowledge_graph || { nodes: [], edges: [] };
+      riskSummary.textContent = `${data.risk.label}: xác suất lớp có nguy cơ ${data.diabetes_probability}%.`;
+      recommendationList.replaceChildren();
+      for (const recommendation of data.recommendations || []) {
+        const item = document.createElement("li");
+        item.textContent = `${recommendation.title}: ${recommendation.description}`;
+        recommendationList.appendChild(item);
+      }
+
+      graphSummary.textContent = `Knowledge Graph: ${graph.nodes.length} node, ${graph.edges.length} cạnh`;
+      graphNodes.replaceChildren();
+      for (const node of graph.nodes) {
+        const chip = document.createElement("span");
+        chip.className = "graph-node";
+        chip.textContent = node.label;
+        graphNodes.appendChild(chip);
+      }
+      medicalDisclaimer.textContent = data.medical_disclaimer;
+      knowledgePanel.hidden = false;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        Glucose: Number(document.getElementById("glucose").value),
+        BMI: Number(document.getElementById("bmi").value),
+        Age: Number(document.getElementById("age").value),
+      };
+
+      button.disabled = true;
+      result.style.display = "block";
+      result.textContent = "Đang dự đoán…";
+
+      try {
+        const response = await fetch("/diabetes/v1/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Không thể thực hiện dự đoán.");
+        }
+
+        result.innerHTML = `<strong>${data.label}</strong><br>Độ tin cậy của mô hình: ${data.confidence}%`;
+        renderKnowledge(data);
+      } catch (error) {
+        result.textContent = `Lỗi: ${error.message}`;
+        knowledgePanel.hidden = true;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

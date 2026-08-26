@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: diabetes-predictions
+    runtime: python
+    plan: free
+    rootDir: Diabetes_Predictions
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT diabetes_app:app
+    healthCheckPath: /health
+
+  - type: web
+    name: house-price-predictions
+    runtime: python
+    plan: free
+    rootDir: House_Price_Predictions
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT house_predictions_app:app
+    healthCheckPath: /health

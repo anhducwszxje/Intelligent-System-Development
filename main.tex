@@ -1,0 +1,1082 @@
+% Compatible with pdfLaTeX, XeLaTeX and LuaLaTeX on Prism/Overleaf.
+\documentclass[12pt,a4paper]{report}
+
+% =========================================================================
+% GÓI THƯ VIỆN & CẤU HÌNH CƠ BẢN
+% =========================================================================
+\usepackage{iftex}
+\ifPDFTeX
+    % pdfLaTeX: hỗ trợ trực tiếp mã nguồn UTF-8 tiếng Việt.
+    \usepackage[utf8]{inputenc}
+    \usepackage[T5]{fontenc}
+    \usepackage[vietnamese]{babel}
+    \usepackage{newtxtext}
+\else
+    % XeLaTeX/LuaLaTeX: ưu tiên Times New Roman, dùng font tự do khi thiếu.
+    \usepackage{fontspec}
+    \defaultfontfeatures{Ligatures=TeX}
+    \IfFontExistsTF{Times New Roman}
+        {\setmainfont{Times New Roman}}
+        {\setmainfont{TeX Gyre Termes}}
+\fi
+
+\usepackage[top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb}
+\ifPDFTeX
+    \usepackage{newtxmath}
+\fi
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc, shapes.geometric, arrows, positioning, arrows.meta}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{hyperref}
+
+% Nạp ảnh từ thư mục images/; khi thiếu file, tài liệu vẫn có thể biên dịch.
+\newcommand{\missinggraphic}[1]{%
+    \begingroup
+    \setlength{\fboxsep}{6pt}%
+    \fbox{\parbox[c][2.4cm][c]{0.82\linewidth}{%
+        \centering\footnotesize
+        Chưa có ảnh\\[2pt]
+        \texttt{\detokenize{#1}}%
+    }}%
+    \endgroup
+}
+\newcommand{\safeincludegraphics}[2][]{%
+    \IfFileExists{#2}%
+        {\includegraphics[#1]{#2}}%
+        {\missinggraphic{#2}}%
+}
+
+% Khung trình bày ảnh mã nguồn.
+% Tham số: đường dẫn ảnh, chú thích và nhãn tham chiếu.
+\newcommand{\sourcecodefigure}[3]{%
+    \begin{figure}[H]
+        \centering
+        \safeincludegraphics[width=0.96\textwidth]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+% Cấu hình Hyperref
+\hypersetup{
+    unicode=true,
+    colorlinks=true,
+    allcolors=black,
+    pdftitle={Báo Cáo Assignment 01 - Phát Triển Hệ Thống Thông Minh},
+    pdfauthor={Bùi Anh Đức - B23DCCN165}
+}
+
+% Cấu hình Code Listing
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.97,0.98}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue!80!black}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{black!20}
+}
+\lstset{style=mystyle}
+
+% Định dạng tiêu đề chương, mục
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{black}}
+  {\filleft\Large\bfseries\chaptertitlename\ \thechapter}
+  {1ex}
+  {\titlerule\vspace{1ex}\filright\LARGE}
+  [\vspace{1ex}\titlerule]
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{black}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{black}}
+  {\thesubsection}{1em}{}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape PTIT --- Khoa CNTT 1}
+\fancyhead[R]{\footnotesize\itshape Phát triển Hệ thống Thông minh --- Assignment 01}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+% =========================================================================
+% BẮT ĐẦU TÀI LIỆU
+% =========================================================================
+\begin{document}
+
+% -------------------------------------------------------------------------
+% TRANG BÌA PTIT THEO ẢNH MẪU
+% -------------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+
+% Tọa độ được đo theo ảnh mẫu, tính từ góc trên-trái của giấy A4.
+% Toàn bộ chữ bên dưới vẫn là LaTeX và có thể sửa trực tiếp.
+\begin{tikzpicture}[remember picture, overlay]
+    % Khung hoa văn; nếu thiếu ảnh thì tự rơi về khung đôi TikZ.
+    \IfFileExists{images/ptit_cover_border-v2.png}{%
+        \node[anchor=center, inner sep=0pt] at (current page.center) {%
+            \includegraphics[
+                width=\paperwidth,
+                height=\paperheight
+            ]{images/ptit_cover_border-v2.png}%
+        };
+    }{%
+        \draw[line width=0.8pt]
+            ($(current page.north west)+(0.55cm,-0.55cm)$)
+            rectangle
+            ($(current page.south east)+(-0.55cm,0.55cm)$);
+        \draw[line width=0.3pt]
+            ($(current page.north west)+(0.75cm,-0.75cm)$)
+            rectangle
+            ($(current page.south east)+(-0.75cm,0.75cm)$);
+    }
+
+    % Ba dòng tên trường/khoa/học phần.
+    \node[anchor=base, inner sep=0pt]
+        at ([xshift=11.0cm,yshift=-3.55cm]current page.north west)
+        {\fontsize{14.5pt}{19pt}\selectfont
+         \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}};
+    \node[anchor=base, inner sep=0pt]
+        at ([xshift=11.0cm,yshift=-4.52cm]current page.north west)
+        {\fontsize{14.5pt}{19pt}\selectfont
+         \textbf{KHOA CÔNG NGHỆ THÔNG TIN 1}};
+    \node[anchor=base, inner sep=0pt]
+        at ([xshift=11.0cm,yshift=-5.44cm]current page.north west)
+        {\fontsize{14.5pt}{19pt}\selectfont
+         \textbf{HỌC PHẦN PHÁT TRIỂN CÁC HỆ THỐNG THÔNG MINH}};
+
+    % Logo PTIT.
+    \IfFileExists{images/ptit_logo.png}{%
+        \node[anchor=north, inner sep=0pt]
+            at ([xshift=11.0cm,yshift=-7.05cm]current page.north west)
+            {\includegraphics[width=4.25cm]{images/ptit_logo.png}};
+    }{%
+        \node[anchor=north, inner sep=0pt]
+            at ([xshift=11.0cm,yshift=-7.05cm]current page.north west)
+            {\fbox{\parbox[c][5.2cm][c]{4.05cm}{%
+                \centering\footnotesize
+                Chưa có ảnh\\
+                \texttt{images/ptit\_logo.png}%
+            }}};
+    }
+
+    % Tên bài và đề tài.
+    \node[anchor=base, inner sep=0pt]
+        at ([xshift=11.0cm,yshift=-14.68cm]current page.north west)
+        {\fontsize{18pt}{22pt}\selectfont \textbf{ASSIGNMENT 01}};
+    \node[anchor=base, inner sep=0pt]
+        at ([xshift=11.0cm,yshift=-15.59cm]current page.north west)
+        {\fontsize{13pt}{17pt}\selectfont
+         \textbf{ĐỀ TÀI: XÂY DỰNG HỆ THỐNG CHẨN ĐOÁN TIỂU ĐƯỜNG \&}};
+    \node[anchor=base, inner sep=0pt]
+        at ([xshift=11.0cm,yshift=-16.30cm]current page.north west)
+        {\fontsize{13pt}{17pt}\selectfont
+         \textbf{ĐỊNH GIÁ BẤT ĐỘNG SẢN TÍCH HỢP ĐỒ THỊ TRI THỨC}};
+
+    % Bảng thông tin: cột giá trị bắt đầu tại xấp xỉ 10.98 cm như ảnh mẫu.
+    \node[anchor=north west, inner sep=0pt]
+        at ([xshift=6.05cm,yshift=-17.50cm]current page.north west)
+        {\fontsize{12pt}{15pt}\selectfont
+         \begin{tabular}{@{}>{\bfseries}p{4.93cm}@{}l@{}}
+             Họ và tên: & Bùi Anh Đức \\[0.32cm]
+             Lớp: & D23CTPM01 \\[0.32cm]
+             Mã sinh viên: & B23DCCN165 \\[0.32cm]
+             Giảng viên hướng dẫn: & PGS.TS Trần Đình Quế \\[0.32cm]
+         \end{tabular}};
+
+    \node[anchor=base, inner sep=0pt]
+        at ([xshift=11.0cm,yshift=-27.42cm]current page.north west)
+        {\fontsize{12pt}{15pt}\selectfont \textbf{Hà Nội, 2026}};
+\end{tikzpicture}
+
+\null
+\end{titlepage}
+
+% -------------------------------------------------------------------------
+% MỤC LỤC & DANH MỤC HÌNH ẢNH
+% -------------------------------------------------------------------------
+\pagenumbering{roman}
+\begingroup
+\renewcommand{\contentsname}{MỤC LỤC}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{black}}
+  {}
+  {0pt}
+  {\titlerule\vspace{1ex}\filcenter\LARGE}
+  [\vspace{1ex}\titlerule]
+\tableofcontents
+\endgroup
+\newpage
+\listoffigures
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+% =========================================================================
+% LỜI MỞ ĐẦU
+% =========================================================================
+\chapter*{Lời Mở Đầu}
+\addcontentsline{toc}{chapter}{Lời Mở Đầu}
+
+Học máy có thể được dùng để giải quyết nhiều bài toán dự đoán từ dữ liệu. Tuy nhiên, một hệ thống hoàn chỉnh cần nhiều hơn bước huấn luyện mô hình: dữ liệu phải được biểu diễn phù hợp, quy trình đánh giá phải hạn chế rò rỉ thông tin và kết quả cần được đưa vào một ứng dụng có thể kiểm thử.
+
+Báo cáo được thực hiện trong học phần \textbf{Phát triển các Hệ thống Thông minh} do \textbf{PGS. TS. Trần Đình Quế} giảng dạy tại Học viện Công nghệ Bưu chính Viễn thông. Quy trình thực hiện gồm năm bước:
+\begin{center}
+\fbox{\textbf{Understand $\longrightarrow$ Represent $\longrightarrow$ Implement $\longrightarrow$ Experiment $\longrightarrow$ Apply}}
+\end{center}
+
+Nội dung báo cáo được cấu trúc thành hai phần chính:
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{Phần I --- Cơ sở Lý thuyết \& Nghiên cứu Khoa học:} Trình bày bản chất của tính thông minh, không gian biểu diễn dữ liệu vector ($\mathbb{R}^d$), bài toán học có giám sát, mô hình cơ sở (Baseline), bảy họ thuật toán được dùng trong hai notebook, phương pháp thiết kế ba thực nghiệm có kiểm soát và Đồ thị tri thức (Knowledge Graph).
+    \item \textbf{Phần II --- Hiện thực hóa, Thực nghiệm \& Giải thích kết quả:} Phân tích hai hệ thống \textbf{Diabetes Predictions} (phân loại) và \textbf{House Price Predictions} (hồi quy) theo đúng notebook đã huấn luyện. Mỗi hệ thống gồm các bước tiền xử lý, xây dựng baseline, so sánh mô hình, đánh giá trên tập test, đóng gói mô hình, kiểm thử API và tạo Knowledge Graph cho kết quả dự đoán.
+\end{itemize}
+
+\newpage
+
+% =========================================================================
+% PHẦN I: NGHIÊN CỨU & CƠ SỞ LÝ THUYẾT HỆ THỐNG THÔNG MINH
+% =========================================================================
+\chapter{Cơ sở Lý thuyết \& Nguyên lý Hệ thống Thông minh}
+
+\section{Khái niệm về Intelligence và Intelligence System}
+
+\subsection{Tính thông minh thao tác (Operational Intelligence)}
+Trong phạm vi học máy truyền thống, khả năng của hệ thống được xem xét qua ba yếu tố: học từ dữ liệu mẫu, tổng quát hóa và đưa ra dự đoán:
+\begin{equation}
+\text{Intelligence} = \text{Learning from Examples} + \text{Generalization} + \text{Prediction}
+\end{equation}
+
+Một hệ thống học máy thường gồm các bước sau:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Tiếp nhận thông tin (Perception):} Tiếp nhận các quan sát, tín hiệu thô từ môi trường thế giới thực.
+    \item \textbf{Biểu diễn tính toán (Computational Representation):} Chuyển hóa các quan sát thành cấu trúc toán học mà máy tính có thể xử lý được.
+    \item \textbf{Học quy luật từ dữ liệu mẫu (Learning):} Tự động trích xuất mối tương quan hoặc hàm quan hệ giữa đầu vào và đầu ra mà không cần lập trình quy tắc tường minh thủ công.
+    \item \textbf{Tổng quát hóa (Generalization):} Đưa ra suy luận hoặc quyết định chính xác trên những trường hợp hoàn toàn mới (unseen data) chưa từng gặp trong quá trình huấn luyện.
+    \item \textbf{Hỗ trợ hành động (Action/Decision):} Đóng góp giá trị vào quyết định lâm sàng, định giá hoặc tự động hóa quy trình.
+\end{enumerate}
+
+\Needspace{11cm}
+\subsection{Chuỗi xử lý của hệ thống}
+
+\begin{center}
+\small
+\textbf{Intelligence $\longrightarrow$ Representation $\longrightarrow$ Learning/Reasoning
+$\longrightarrow$ Decision $\longrightarrow$ Action $\longrightarrow$ Feedback}
+\end{center}
+
+Quy trình xây dựng trong học phần được tóm tắt bằng năm bước:
+\begin{center}
+\textbf{Understand $\longrightarrow$ Represent $\longrightarrow$ Implement $\longrightarrow$ Experiment $\longrightarrow$ Apply}
+\end{center}
+
+\noindent
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    block/.style={
+        rectangle,
+        draw=black,
+        line width=0.6pt,
+        rounded corners=2pt,
+        minimum height=9mm,
+        inner xsep=4mm,
+        align=center,
+        font=\small
+    },
+    flow/.style={
+        -{Latex[length=2mm]},
+        draw=black,
+        line width=0.6pt
+    }
+]
+    \node[block] (world) {Thế giới thực};
+    \node[block, right=7mm of world] (data) {Dữ liệu thô};
+    \node[block, right=7mm of data] (representation)
+        {Vector đặc trưng\\$\mathbf{x}\in\mathbb{R}^{d}$};
+    \node[block, right=7mm of representation] (model)
+        {Mô hình ML\\$f_{\theta}$};
+    \node[block, right=7mm of model] (prediction)
+        {Dự đoán\\$\hat{y}$};
+
+    \draw[flow] (world) -- (data);
+    \draw[flow] (data) -- (representation);
+    \draw[flow] (representation) -- (model);
+    \draw[flow] (model) -- (prediction);
+\end{tikzpicture}
+}
+\caption{Kiến trúc dòng chảy thông tin trong hệ thống học máy truyền thống}
+\label{fig:ml_flow}
+\end{figure}
+
+\section{Biểu diễn Dữ liệu (Data Representation)}
+
+\subsection{Nguyên lý Biểu diễn Thông tin}
+Mô hình học máy không làm việc trực tiếp với sự vật ngoài thực tế mà nhận một tập đặc trưng đã được lựa chọn và chuyển thành dạng số.
+\begin{equation}
+\mathbf{x}_i = [x_{i1}, x_{i2}, \dots, x_{id}]^T \in \mathbb{R}^d
+\end{equation}
+
+Tập dữ liệu có giám sát được mô tả toán học dưới dạng:
+\begin{equation}
+\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N, \quad \mathbf{X} \in \mathbb{R}^{N \times d}, \quad \mathbf{y} \in \mathbb{R}^N
+\end{equation}
+Trong đó:
+\begin{itemize}
+    \item $N$: Số lượng mẫu quan sát (observations).
+    \item $d$: Số lượng chiều đặc trưng (feature dimensionality).
+    \item $\mathbf{x}_i$: Vector biểu diễn đầu vào của quan sát thứ $i$.
+    \item $y_i$: Nhãn mục tiêu (target label hoặc target value).
+\end{itemize}
+
+\subsection{Sự phân biệt giữa ba tầng biểu diễn}
+Ba mức biểu diễn dữ liệu cần được phân biệt như sau:
+\begin{equation}
+\text{Raw Feature} \neq \text{Encoded Feature} \neq \text{Model Input}
+\end{equation}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Raw Feature (Đặc trưng thô):} Dữ liệu ghi nhận nguyên bản
+    \item \textbf{Encoded Feature (Đặc trưng sau mã hóa):} Dữ liệu sau khi qua tiền xử lý, biến đổi phân loại (ví dụ như: One-Hot Encoding, Ordinal Encoding)
+    \item \textbf{Model Input (Đầu vào mô hình):} Không gian vector số học thuần túy sau khi chuẩn hóa tỷ lệ và tích hợp các đặc trưng phi tuyến kỹ thuật (Feature Engineering)
+\end{itemize}
+
+\section{Phân loại Bài toán Học có Giám sát \& Hàm Mất mát}
+
+\subsection{Bài toán Phân loại (Classification)}
+Bài toán phân loại gán một quan sát $\mathbf{x} \in \mathbb{R}^d$ vào một trong $K$ lớp rời rạc:
+\begin{equation}
+\mathbf{x} \longrightarrow \hat{y} \in \{0, 1, \dots, K-1\}
+\end{equation}
+Với bài toán phân loại nhị phân ($K=2$), mô hình thường ước lượng xác suất hậu nghiệm $P(y=1|\mathbf{x})$ và tối thiểu hóa hàm mất mát \textbf{Binary Cross-Entropy}:
+\begin{equation}
+\mathcal{L}_{\text{BCE}}(\theta) = -\frac{1}{N} \sum_{i=1}^N \left[ y_i \log(\hat{p}_i) + (1 - y_i) \log(1 - \hat{p}_i) \right]
+\end{equation}
+
+\subsection{Bài toán Hồi quy (Regression)}
+Bài toán hồi quy dự đoán một đại lượng số thực liên tục:
+\begin{equation}
+\mathbf{x} \longrightarrow \hat{y} \in \mathbb{R}
+\end{equation}
+Mô hình tối thiểu hóa sai số giữa giá trị dự đoán $\hat{y}_i = f_\theta(\mathbf{x}_i)$ và giá trị thực tế $y_i$ thông qua hàm mất mát \textbf{Mean Squared Error (MSE)}:
+\begin{equation}
+\mathcal{L}_{\text{MSE}}(\theta) = \frac{1}{N} \sum_{i=1}^N (y_i - \hat{y}_i)^2
+\end{equation}
+
+Công thức tối ưu hóa tham số tổng quát cho học có giám sát:
+\begin{equation}
+\theta^* = \arg\min_{\theta} \left[ \frac{1}{N} \sum_{i=1}^N \ell(f_\theta(\mathbf{x}_i), y_i) + \lambda \Omega(\theta) \right]
+\end{equation}
+Trong đó $\Omega(\theta)$ là số hạng điều chuẩn (Regularization) giúp kiểm soát độ phức tạp mô hình, ngăn ngừa overfitting.
+
+\section{Nguyên lý Baseline và Vai trò của Mô hình Tham chiếu}
+
+Nếu không có baseline, kết quả của các mô hình phức tạp sẽ thiếu một mốc đối chiếu.
+
+\textbf{Định nghĩa Baseline:} Baseline là một giải thuật dự đoán đơn giản nhất có thể hoạt động mà không cần học mối quan hệ phức tạp giữa các đặc trưng:
+\begin{itemize}[leftmargin=1.5em]
+    \item Trong Phân loại: Dự đoán luôn lớp chiếm đa số 
+    \item Trong Hồi quy: Luôn dự đoán giá trị trung bình hoặc trung vị của biến mục tiêu hoặc mô hình tuyến tính đơn biến.
+\end{itemize}
+
+\textbf{Vai trò của Baseline:} Baseline tạo một mốc so sánh đơn giản. Kết quả của mô hình học máy cần được đặt cạnh mốc này trên cùng tập dữ liệu và cùng độ đo.
+
+\section{Cơ sở Toán học của 7 Họ Thuật toán Machine Learning}
+
+\subsection{Logistic Regression (Hồi quy Logistic)}
+Mô hình tuyến tính sử dụng hàm kích hoạt phi tuyến Sigmoid $\sigma(z)$ để ánh xạ tích vô hướng trọng số vào khoảng xác suất $(0, 1)$:
+\begin{equation}
+z = \mathbf{w}^T \mathbf{x} + b, \quad \hat{p} = \sigma(z) = \frac{1}{1 + e^{-(\mathbf{w}^T \mathbf{x} + b)}}
+\end{equation}
+\begin{itemize}
+    \item \textbf{Ưu điểm:} Huấn luyện và dự đoán nhanh; các hệ số cho biết chiều tác động của từng biến lên log-odds.
+    \item \textbf{Nhược điểm:} Bị giới hạn bởi biên quyết định tuyến tính (Linear Decision Boundary).
+\end{itemize}
+
+\subsection{K-Nearest Neighbors (KNN - K láng giềng gần nhất)}
+KNN là thuật toán không tham số. Nhãn được xác định bằng phiếu của $k$ mẫu gần nhất theo khoảng cách Minkowski; khi $p=2$, đây là khoảng cách Euclidean:
+\begin{equation}
+d(\mathbf{x}, \mathbf{x}') = \left( \sum_{j=1}^d |x_j - x'_j|^p \right)^{1/p}
+\end{equation}
+\begin{itemize}
+    \item \textbf{Ưu điểm:} Trực quan, không giả định phân phối dữ liệu.
+    \item \textbf{Nhược điểm:} Nhạy với thang đo của đặc trưng nên thường cần chuẩn hóa; chi phí dự đoán tăng theo $O(N \cdot d)$.
+\end{itemize}
+
+\subsection{Decision Tree (Cây quyết định)}
+Decision Tree chia đệ quy không gian đặc trưng dựa trên Gini Impurity hoặc Entropy:
+\begin{equation}
+\text{Gini}(D) = 1 - \sum_{k=1}^K p_k^2, \quad \text{Entropy}(D) = -\sum_{k=1}^K p_k \log_2(p_k)
+\end{equation}
+Tại mỗi nút, thuật toán tìm cặp $(j, t)$ tối ưu (biến $j$ và ngưỡng $t$) để tối đa hóa mức giảm độ vẩn đục.\\
+\begin{itemize}
+    \item \textbf{Ưu điểm:} Khả năng diễn giải quy tắc; không cần chuẩn hóa scale dữ liệu.
+    \item \textbf{Nhược điểm:} Phương sai cao và dễ overfit nếu cây phát triển quá sâu.
+\end{itemize}
+
+\subsection{Random Forest (Rừng ngẫu nhiên)}
+Mô hình tập hợp (Ensemble Learning) áp dụng kỹ thuật \textbf{Bagging} kết hợp \textbf{Feature Subsampling}:
+\begin{equation}
+\hat{y}_{\text{RF}} = \text{mode} \left( \{ f_b(\mathbf{x}) \}_{b=1}^B \right) \quad \text{hoặc} \quad \hat{y}_{\text{RF}} = \frac{1}{B} \sum_{b=1}^B f_b(\mathbf{x})
+\end{equation}
+Mỗi cây được huấn luyện trên một mẫu bootstrap và chỉ xét một phần đặc trưng tại mỗi lần chia. Cách làm này giảm tương quan giữa các cây và thường cho kết quả ổn định hơn một cây đơn.
+
+\subsection{Support Vector Machine (SVM)}
+Tìm kiếm siêu phẳng tối ưu $\mathbf{w}^T \mathbf{x} + b = 0$ sao cho khoảng cách lề (Margin) giữa hai lớp dữ liệu là lớn nhất:
+\begin{equation}
+\min_{\mathbf{w}, b, \xi} \frac{1}{2} \|\mathbf{w}\|^2 + C \sum_{i=1}^N \xi_i \quad \text{s.t.} \quad y_i(\mathbf{w}^T \phi(\mathbf{x}_i) + b) \ge 1 - \xi_i, \quad \xi_i \ge 0
+\end{equation}
+Thông qua \textbf{Kernel Trick} (tiêu biểu là RBF Kernel), SVM ánh xạ dữ liệu đầu vào sang không gian đặc trưng vô hạn chiều để phân tách các biên quyết định phi tuyến phức tạp:
+\begin{equation}
+K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)
+\end{equation}
+
+\subsection{Gradient Boosting}
+Gradient Boosting xây dựng tuần tự các mô hình yếu; mô hình mới học phần dư hoặc hướng gradient âm của hàm mất mát mà tổ hợp trước đó chưa giải thích được:
+\begin{equation}
+F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta h_m(\mathbf{x}), \qquad
+h_m \approx -\nabla_F \mathcal{L}(y,F(\mathbf{x})).
+\end{equation}
+Tốc độ học $\eta$, số bộ ước lượng và độ phức tạp của cây cơ sở quyết định đánh đổi bias--variance. Notebook giá nhà dùng \texttt{GradientBoostingRegressor} với 100 bộ ước lượng; không sử dụng XGBoost.
+
+\subsection{Multi-layer Perceptron (MLP)}
+MLP là mạng nơ-ron truyền thẳng nhiều tầng. Với tầng thứ $l$:
+\begin{equation}
+\mathbf{h}^{(l)}=\phi\!\left(\mathbf{W}^{(l)}\mathbf{h}^{(l-1)}+\mathbf{b}^{(l)}\right),
+\qquad \hat{y}=\mathbf{W}^{(L)}\mathbf{h}^{(L-1)}+\mathbf{b}^{(L)}.
+\end{equation}
+Các trọng số được tối ưu bằng lan truyền ngược. Trong bài toán giá nhà, MLP có hai tầng ẩn $(64,32)$ và dùng early stopping để hạn chế overfitting.
+
+\section{Cơ sở Lý thuyết các Độ đo Đánh giá Khoa học}
+
+\subsection{Confusion Matrix và Classification Metrics}
+Confusion Matrix phân loại nhị phân phân chia $N$ dự đoán thành 4 nhóm:
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|
+    >{\raggedright\arraybackslash}p{3.7cm}|
+    >{\centering\arraybackslash}p{5.0cm}|
+    >{\centering\arraybackslash}p{5.0cm}|}
+\hline
+& \textbf{Dự đoán: Âm tính ($\hat{y}=0$)} & \textbf{Dự đoán: Dương tính ($\hat{y}=1$)} \\ \hline
+\textbf{Thực tế: Âm tính ($y=0$)} & True Negative (TN) & False Positive (FP) \\ \hline
+\textbf{Thực tế: Dương tính ($y=1$)} & False Negative (FN) & True Positive (TP) \\ \hline
+\end{tabular}
+\caption{Confusion Matrix}
+\end{table}
+
+Các công thức độ đo toán học:
+\begin{equation}
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+\end{equation}
+\begin{equation}
+\text{Precision} = \frac{TP}{TP + FP}, \quad \text{Recall} = \frac{TP}{TP + FN}
+\end{equation}
+\begin{equation}
+\text{F1-Score} = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2TP}{2TP + FP + FN}
+\end{equation}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Ý nghĩa trong bài toán y tế:} \textbf{Recall} cần được chú ý vì False Negative là trường hợp mô hình bỏ sót mẫu dương tính.
+    \item \textbf{Đường cong ROC và ROC-AUC:} ROC biểu diễn mối quan hệ đánh đổi giữa $TPR = \text{Recall}$ và $FPR = \frac{FP}{TN + FP}$ trên toàn bộ các ngưỡng cắt quyết định (Thresholds $\in [0, 1]$). Diện tích dưới đường cong $\text{ROC-AUC} \in [0.5, 1.0]$ phản ánh xác suất mô hình xếp hạng một ca bệnh dương tính cao hơn một ca âm tính ngẫu nhiên.
+\end{itemize}
+
+\subsection{Các Độ đo Hồi quy (Regression Metrics)}
+\begin{equation}
+\text{MAE} = \frac{1}{N} \sum_{i=1}^N |y_i - \hat{y}_i|
+\end{equation}
+\begin{equation}
+\text{RMSE} = \sqrt{\frac{1}{N} \sum_{i=1}^N (y_i - \hat{y}_i)^2}
+\end{equation}
+\begin{equation}
+R^2 = 1 - \frac{\sum_{i=1}^N (y_i - \hat{y}_i)^2}{\sum_{i=1}^N (y_i - \bar{y})^2}
+\end{equation}
+\begin{equation}
+\text{MAPE} = \frac{100\%}{N} \sum_{i=1}^N \left| \frac{y_i - \hat{y}_i}{y_i} \right|
+\end{equation}
+
+\section{Phương pháp Thiết kế 3 Thực nghiệm có Kiểm soát}
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Thực nghiệm 1 (So sánh Mô hình):} Đánh giá đối đầu ít nhất 4 thuật toán trên cùng một giao thức phân chia dữ liệu và hàm độ đo chuẩn mực.
+    \item \textbf{Thực nghiệm 2 (Khảo sát Siêu tham số):} Khảo sát ảnh hưởng của một siêu tham số then chốt (ví dụ: $k$ trong KNN, độ sâu $max\_depth$ trong Cây quyết định,...) tới hiện tượng thiên lệch - phương sai (Bias-Variance Tradeoff).
+    \item \textbf{Thực nghiệm 3 (Khảo sát Biểu diễn Đặc trưng):} Đánh giá sự biến thiên hiệu năng khi thay đổi không gian biểu diễn: dữ liệu thô ($X_{\text{raw}}$) so với dữ liệu chuẩn hóa tỷ lệ ($X_{\text{scaled}}$) và dữ liệu bổ sung đặc trưng tương tác miền ($X_{\text{engineered}}$).
+\end{enumerate}
+
+\subsection{Tách dữ liệu và kiểm soát rò rỉ thông tin}
+Tập test chỉ được dùng một lần ở bước báo cáo cuối. Mọi thống kê tiền xử lý như trung vị, mode, bộ mã hóa và scaler phải được học từ tập train; khi cross-validation, chúng tiếp tục được fit lại trong từng fold. Quy tắc này ngăn thông tin của test len vào quá trình huấn luyện và giúp số đo tổng quát hóa đáng tin cậy hơn. Siêu tham số hoặc mô hình triển khai được chọn bằng cross-validation trên train, không được chọn bằng cách nhìn nhiều lần vào kết quả test.
+
+\section{Đồ thị Tri thức (Knowledge Graph) trong Intelligent System}
+Đồ thị tri thức được biểu diễn bởi $G=(V,E)$, trong đó $V$ là tập thực thể và $E$ là tập quan hệ có nhãn. Lớp này không thay đổi dự đoán của mô hình mà bổ sung ngữ cảnh để Web/Mobile có thể giải thích và liên kết hành động. Hai hệ thống hiện thực graph dưới dạng JSON \texttt{nodes}/\texttt{edges} ngay tại tầng ứng dụng Flask; cơ sở dữ liệu graph chuyên dụng chỉ là lựa chọn mở rộng, không phải điều kiện bắt buộc.
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Diabetes Predictions:} liên kết \texttt{PatientProfile}, ba \texttt{Biomarker}, \texttt{Prediction}, \texttt{RiskCondition} và \texttt{CareAction} bằng các quan hệ \texttt{HAS\_MEASUREMENT}, \texttt{ASSESSED\_BY}, \texttt{INDICATES\_RISK\_OF}, \texttt{SUGGESTS\_ACTION}. 
+    \item \textbf{House Price Predictions:} liên kết \texttt{Property}, \texttt{Location}, \texttt{Valuation}, các nhóm \texttt{AmenityCategory} và \texttt{FinancingScenario}. Vị trí/tiện ích chỉ là ngữ cảnh giải thích và chưa được mô hình định giá sử dụng; kịch bản vay là giả định minh họa, không phải đề nghị tín dụng.
+\end{itemize}
+
+\section{Vị trí của Hệ thống trong Tiến trình Lịch sử Trí tuệ Nhân tạo}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Symbolic AI (AI Biểu tượng - Thập niên 1950 - 1980):} Dựa trên hệ luật suy diễn tường minh (If-Then) và ký hiệu logic. Thiếu khả năng học từ dữ liệu số và xử lý nhiễu.
+    \item \textbf{Statistical ML (Học máy Thống kê - Thập niên 1990 - 2010):} Biểu diễn dữ liệu dưới dạng vector đặc trưng do con người thiết kế kết hợp giải thuật tối ưu hóa tham số ($X \in \mathbb{R}^d \to f_\theta \to \hat{y}$).
+    \item \textbf{Deep Learning (Học sâu - Thập niên 2010 - 2020):} Biểu diễn đặc trưng được học tự động thông qua mạng nơ-ron sâu nhiều tầng (CNN, RNN, Transformer).
+    \item \textbf{Foundation \& Generative AI (AI Tạo sinh - 2020 - nay):} Mô hình nền tảng quy mô lớn (LLMs), biểu diễn vector nhúng ngữ nghĩa (Embeddings) và sinh nội dung đa phương thức.
+    \item \textbf{Interactive \& Agentic Systems (Hệ thống Tác tử Tương tác):} Tác tử tự chủ có khả năng nhận thức môi trường, lập kế hoạch suy luận, tương tác công cụ và thực thi hành động.
+\end{enumerate}
+
+\newpage
+
+% =========================================================================
+% PHẦN II: HIỆN THỰC HÓA MÃ NGUỒN, GIẢI THÍCH BIỂU ĐỒ & DEMO
+% =========================================================================
+\chapter{Hệ thống Chẩn đoán Nguy cơ Tiểu đường}
+
+\section{Quy trình Phát triển và Đánh giá Hệ thống Chẩn đoán Nguy cơ Tiểu đường}
+
+\subsection{System and Problem Definition}
+\textbf{Bài toán thực tế:} Dự đoán nguy cơ mắc bệnh đái tháo đường Type 2 dựa trên các chỉ số sinh hóa và nhân trắc học lâm sàng.\\
+\textbf{Phát biểu bài toán:} \textit{Cho vector đặc trưng y tế $\mathbf{x} \in \mathbb{R}^8$, dự đoán nhãn phân loại nhị phân $y \in \{0, 1\}$ (0: Âm tính/Khỏe mạnh, 1: Dương tính/Tiểu đường) cho một bệnh nhân chưa từng xuất hiện trong tập dữ liệu huấn luyện.}
+
+Trả lời 6 câu hỏi hệ thống:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textit{Bài toán thế giới thực:} Sàng lọc sớm đái tháo đường trong cộng đồng nhằm can thiệp điều trị kịp thời, giảm tải cho hệ thống xét nghiệm chuyên sâu.
+    \item \textit{Thông tin hệ thống nhận được:} 8 chỉ số lâm sàng (Số lần mang thai, Đường huyết Glucose, Huyết áp, Độ dày nếp da, Nồng độ Insulin, Chỉ số khối cơ thể BMI, Hệ số di truyền DPF, Tuổi).
+    \item \textit{Biểu diễn thông tin nội bộ:} Notebook khảo sát cả 8 đặc trưng nhưng mô hình triển khai dùng ba biến \texttt{Glucose}, \texttt{BMI}, \texttt{Age}; mỗi pipeline thực hiện median imputation và z-score, do đó đầu vào triển khai là $\mathbf{x}\in\mathbb{R}^{3}$.
+    \item \textit{Mô hình học được gì:} Ranh giới thống kê phân tách lớp 0 và lớp 1 trong không gian ba đặc trưng sau chuẩn hóa.
+    \item \textit{Dự đoán sinh ra:} Nhãn $\hat{y}\in\{0,1\}$, tỷ lệ phiếu KNN cho hai lớp, mức nguy cơ và graph giải thích.
+    \item \textit{Đối tượng sử dụng dự đoán:} Người học hoặc người dùng thử hệ thống sàng lọc minh họa. Kết quả không phải chẩn đoán y khoa và không được dùng để tự điều trị.
+\end{enumerate}
+
+\subsection{Intelligent System Diagram}
+\begin{center}
+\begin{tikzpicture}[node distance=1.6cm, auto,
+    box/.style={rectangle, draw=blue!70!black, fill=blue!5, thick, rounded corners, minimum height=2em, text centered, font=\small},
+    arrow/.style={draw=blue!70!black, thick, -latex}]
+    \node [box] (in) {Glucose, BMI, Age};
+    \node [box, below of=in] (prep) {Pipeline: Median Imputer + StandardScaler};
+    \node [box, below of=prep] (model) {KNN ($K=29$) đã đóng gói};
+    \node [box, below of=model] (out) {Nhãn, tỷ lệ hai lớp, mức nguy cơ \& Knowledge Graph};
+    
+    \path [arrow] (in) -- (prep);
+    \path [arrow] (prep) -- (model);
+    \path [arrow] (model) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Dataset Source}
+Tập dữ liệu \textbf{Pima Indians Diabetes Dataset} được thu thập bởi Viện Quốc gia về Bệnh tiểu đường, Tiêu hóa và Bệnh thận Hoa Kỳ (NIDDK), phát hành công khai trên \href{https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database}{\textbf{Kaggle}}.
+
+
+\subsection{Dataset Description}
+Trả lời 10 câu hỏi thuộc tính tập dữ liệu:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Hiện tượng thế giới thực: Dấu hiệu suy giảm chuyển hóa glucose ở phụ nữ trên 21 tuổi người Pima.
+    \item Một quan sát: Một hồ sơ bệnh án xét nghiệm của một bệnh nhân nữ tại thời điểm khám.
+    \item Các đặc trưng: 8 chỉ số nhân trắc học và sinh hóa máu.
+    \item Biến mục tiêu: \texttt{Outcome} ($0$ hoặc $1$).
+    \item Kiểu của biến mục tiêu: Rời rạc / Phân loại nhị phân (Categorical / Binary).
+    \item Loại bài toán: Phân loại nhị phân (Binary Classification).
+    \item Số lượng quan sát có sẵn: $N = 768$ dòng.
+    \item Số lượng đặc trưng: $d = 8$ cột đầu vào.
+    \item Các đặc trưng số học (Numerical): Toàn bộ 8 đặc trưng đều là số học (liên tục hoặc số nguyên).
+    \item Các đặc trưng phân loại (Categorical): Biến mục tiêu \texttt{Outcome}.
+\end{enumerate}
+
+\subsection{Data Representation \& Bảng Đặc trưng}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{
+    |>{\raggedright\arraybackslash}p{3.0cm}
+    |>{\raggedright\arraybackslash}p{1.7cm}
+    |>{\raggedright\arraybackslash}p{2.4cm}
+    |>{\raggedright\arraybackslash}p{3.0cm}
+    |>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Tên đặc trưng} & \textbf{Kiểu dữ liệu} & \textbf{Miền giá trị} & \textbf{Biểu diễn nội bộ} & \textbf{Ý nghĩa y sinh học} \\ \hline
+\texttt{Pregnancies} & Số nguyên & $0 - 17$ & Real value & Số lần mang thai \\ \hline
+\texttt{Glucose} & Số thực & $0 - 199$ mg/dL & Imputed + Standardized & Nồng độ đường huyết sau 2h dung nạp glucose \\ \hline
+\texttt{BloodPressure} & Số thực & $0 - 122$ mm Hg & Imputed + Standardized & Huyết áp tâm trương \\ \hline
+\texttt{SkinThickness} & Số thực & $0 - 99$ mm & Imputed + Standardized & Độ dày nếp gấp da cơ tam đầu \\ \hline
+\texttt{Insulin} & Số thực & $0 - 846$ $\mu$U/ml & Imputed + Standardized & Nồng độ Insulin huyết thanh 2h \\ \hline
+\texttt{BMI} & Số thực & $0 - 67.1$ kg/m$^2$ & Imputed + Standardized & Chỉ số khối cơ thể \\ \hline
+\texttt{DPF} & Số thực & $0.078 - 2.42$ & Standardized & Hệ số di truyền tiểu đường phả hệ \\ \hline
+\texttt{Age} & Số nguyên & $21 - 81$ tuổi & Standardized & Tuổi bệnh nhân \\ \hline
+\texttt{Outcome} & Nhị phân & $\{0, 1\}$ & Binary label & Tình trạng bệnh (0: Không, 1: Mắc bệnh) \\ \hline
+\end{tabularx}
+\caption{Bảng Biểu diễn Dữ liệu Lâm sàng (Pima Indians Dataset)}
+\end{table}
+
+\textbf{Xử lý giá trị 0 sinh học bất hợp lý:} Các giá trị đo bằng $0$ trong \texttt{Glucose}, \texttt{BloodPressure}, \texttt{SkinThickness}, \texttt{Insulin}, \texttt{BMI}, \texttt{DiabetesPedigreeFunction} và \texttt{Age} được đổi thành \texttt{NaN}. Bản \texttt{df\_eda} điền trung bình chỉ phục vụ trực quan hóa; dữ liệu huấn luyện vẫn giữ \texttt{NaN} để \texttt{SimpleImputer(strategy='median')} được fit riêng trong từng fold.
+
+\sourcecodefigure
+{images/src_diabetes_preprocessing.png}
+{Mã nguồn làm sạch dữ liệu Diabetes }
+{fig:src_diabetes_preprocessing}
+
+\subsection{Phân tích biểu đồ EDA}
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=0.88\textwidth]{images/diabetes_correlation_heatmap.png}
+\caption{Ma trận tương quan Pearson sau bước xử lý giá trị 0 không hợp lệ}
+\label{fig:week1_eda}
+\end{figure}
+
+Trong notebook, các giá trị 0 không hợp lệ về mặt sinh học được đổi thành
+\texttt{NaN} rồi điền bằng trung bình của từng cột trước khi tính hệ số tương
+quan Pearson. Hình \ref{fig:week1_eda} cho thấy:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Liên hệ với biến đích:} \texttt{Glucose} có tương quan dương lớn nhất với \texttt{Outcome} ($r=0.493$), tiếp theo là \texttt{BMI} ($r=0.312$) và \texttt{Age} ($r=0.238$). Vì vậy, notebook chọn ba biến này làm đầu vào cho các mô hình phân loại.
+    \item \textbf{Liên hệ giữa các biến đầu vào:} \texttt{Pregnancies} và \texttt{Age} có $r=0.544$; \texttt{SkinThickness} và \texttt{BMI} có $r=0.535$; \texttt{Glucose} và \texttt{Insulin} có $r=0.420$. Các giá trị này phản ánh sự đồng biến tuyến tính trong mẫu khảo sát, nhưng chưa đủ để kết luận quan hệ nhân quả.
+    \item \textbf{Giới hạn diễn giải:} Pearson chỉ đo quan hệ tuyến tính và kết quả phụ thuộc vào cách điền khuyết. Việc chọn đặc trưng bằng toàn bộ dữ liệu trước cross-validation cũng có thể làm kết quả đánh giá lạc quan nhẹ; quy trình chặt chẽ hơn cần đặt cả bước điền khuyết và chọn đặc trưng bên trong từng fold.
+\end{enumerate}
+
+\subsection{Thiết kế Thực nghiệm và Lựa chọn Mô hình}
+Tập dữ liệu có 768 quan sát (500 lớp 0, 268 lớp 1). Notebook chia theo tỷ lệ
+$80/20$ bằng \texttt{stratify=y}, \texttt{random\_state=42}, tạo 614 mẫu train
+và 154 mẫu test. Tập test được giữ kín trong lúc chọn mô hình. Trên train,
+\texttt{StratifiedKFold} 5 fold được dùng cho ba thực nghiệm:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{So sánh mô hình:} Logistic Regression, KNN, Decision Tree (\texttt{max\_depth=5}), Random Forest (200 cây) và SVM RBF có \texttt{CalibratedClassifierCV}; tất cả dùng cùng pipeline median imputer + scaler.
+    \item \textbf{Khảo sát KNN:} thử các $K$ lẻ từ 3 đến 31 chỉ trên train-CV; $K=29$ đạt accuracy trung bình cao nhất $0.7915$.
+    \item \textbf{Khảo sát biểu diễn:} giữ nguyên Logistic Regression và các fold, chỉ thay đầu vào ba đặc trưng được chọn bằng toàn bộ tám đặc trưng.
+\end{enumerate}
+
+\sourcecodefigure
+{images/src_diabetes_pipeline.png}
+{Mã nguồn pipeline và baseline của Diabetes}
+{fig:src_diabetes_pipeline}
+
+\sourcecodefigure
+{images/src_diabetes_experiments.png}
+{Mã nguồn lựa chọn K và so sánh năm mô hình}
+{fig:src_diabetes_experiments}
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=0.90\textwidth]{images/diabetes_knn_k_selection.png}
+\caption{Accuracy 5-fold CV trên tập train theo số láng giềng K}
+\label{fig:diabetes_k_selection}
+\end{figure}
+
+Hình \ref{fig:diabetes_k_selection} trình bày accuracy trung bình theo từng
+giá trị $K$. Giá trị quá nhỏ dễ bám nhiễu, còn giá trị quá lớn có thể làm biên
+phân lớp quá trơn. $K=29$ cho kết quả CV cao nhất và được chọn mà không sử dụng
+tập test.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{4.0cm}|>{\centering\arraybackslash}p{4.0cm}|}
+\hline
+\textbf{Mô hình} & \textbf{CV Accuracy mean} & \textbf{CV Accuracy std} \\ \hline
+\textbf{K-Nearest Neighbors ($K=29$)} & \textbf{0.7915} & 0.0305 \\ \hline
+SVM RBF & 0.7801 & 0.0318 \\ \hline
+Logistic Regression & 0.7801 & \textbf{0.0249} \\ \hline
+Random Forest & 0.7377 & 0.0265 \\ \hline
+Decision Tree & 0.7069 & 0.0400 \\ \hline
+\end{tabularx}
+\caption{Thực nghiệm 1: accuracy 5-fold CV trên 614 mẫu train}
+\label{tab:diabetes_train_cv}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Biểu diễn} & \textbf{CV Accuracy mean} & \textbf{CV Accuracy std} \\ \hline
+Ba đặc trưng \texttt{Glucose}, \texttt{BMI}, \texttt{Age} & 0.7801 & 0.0249 \\ \hline
+Toàn bộ tám đặc trưng & \textbf{0.7882} & \textbf{0.0191} \\ \hline
+\end{tabular}
+\caption{Thực nghiệm 3: thay đổi biểu diễn với cùng Logistic Regression và cùng fold}
+\label{tab:diabetes_representation}
+\end{table}
+
+Bảng \ref{tab:diabetes_representation} cho thấy Logistic Regression với tám
+đặc trưng cao hơn cấu hình ba đặc trưng khoảng $0.81$ điểm phần trăm. Mô hình
+triển khai vẫn dùng ba biến để giữ biểu mẫu đầu vào gọn; kết quả này không có
+nghĩa rằng ba biến chứa nhiều thông tin hơn toàn bộ tám biến.
+
+\subsection{Kết quả trên tập test}
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|
+    >{\raggedright\arraybackslash}X|
+    *{4}{>{\centering\arraybackslash}p{2.15cm}|}}
+\hline
+\textbf{Mô hình} & \textbf{Accuracy (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F1-score} \\ \hline
+\textbf{Decision Tree} & \textbf{79.87} & \textbf{70.18} & \textbf{74.07} & \textbf{0.7207} \\ \hline
+KNN ($K=29$) & 75.32 & 66.67 & 59.26 & 0.6275 \\ \hline
+SVM RBF & 73.38 & 65.12 & 51.85 & 0.5773 \\ \hline
+Random Forest & 72.08 & 62.22 & 51.85 & 0.5657 \\ \hline
+Logistic Regression & 70.78 & 59.57 & 51.85 & 0.5545 \\ \hline
+Baseline (Most Frequent) & 64.94 & 0.00 & 0.00 & 0.0000 \\ \hline
+\end{tabularx}
+\caption{Đánh giá cuối trên 154 mẫu test độc lập}
+\label{tab:week1_results}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=0.95\textwidth]{images/diabetes_model_comparison.png}
+\caption{So sánh bốn độ đo của baseline và năm mô hình trên tập test}
+\label{fig:week1_eval}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=0.88\textwidth]{images/diabetes_confusion_matrices.png}
+\caption{Confusion matrix của năm mô hình trên tập test độc lập}
+\label{fig:week1_confusion}
+\end{figure}
+
+Baseline luôn đoán lớp 0 nên accuracy đạt $64.94\%$, trong khi Recall và F1
+của lớp dương đều bằng 0. Do đó, accuracy riêng lẻ chưa phản ánh đầy đủ kết quả
+trên dữ liệu mất cân bằng. Decision Tree có các chỉ số test cao nhất, còn KNN
+vẫn được dùng để triển khai vì đã được chọn từ train-CV trước bước đánh giá
+test. Confusion matrix của KNN là $TN=84$, $FP=16$, $FN=22$, $TP=32$, tương
+ứng với việc bỏ sót $22/54=40.74\%$ mẫu dương.
+
+\subsection{Lưu Mô hình và Triển khai Dự đoán}
+Sau khi chọn $K=29$, toàn bộ pipeline KNN được fit lại trên 768 quan sát với ba
+đặc trưng \texttt{Glucose}, \texttt{BMI}, \texttt{Age} và lưu vào
+\texttt{diabetes.sav}. Ứng dụng \texttt{diabetes\_app.py} nạp tệp này, kiểm
+tra miền đầu vào và cung cấp \texttt{GET /health},
+\texttt{GET /diabetes/v1/knowledge/catalog} và
+\texttt{POST /diabetes/v1/predict}. Kết quả JSON gồm xác suất hai lớp, nhãn,
+mức nguy cơ, khuyến nghị an toàn, Knowledge Graph và cảnh báo y khoa.
+``Confidence'' của KNN là tỷ lệ phiếu láng giềng cho lớp được dự đoán, chưa
+phải xác suất lâm sàng đã được hiệu chỉnh trên quần thể ngoài.
+
+\subsection{Knowledge Graph và kiểm thử ba ca đầu vào}
+Graph động của Diabetes chứa hồ sơ bệnh nhân, ba chỉ số đầu vào, nút dự đoán,
+nút nguy cơ và các hành động gợi ý. Ví dụ ca $(130,31,45)$ tạo 8 nodes, 7
+edges, mức ``Cần theo dõi'' với tỷ lệ lớp dương $62.07\%$. Các mức nguy cơ
+được dùng để trình bày nhất quán trên Web, không phải ngưỡng chẩn đoán y khoa.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|l|}
+\hline
+\textbf{Ca} & \textbf{Glucose} & \textbf{BMI} & \textbf{Age} & \textbf{Kết quả API} \\ \hline
+1 & 85 & 22 & 25 & Không có nguy cơ; confidence $100.00\%$ \\ \hline
+2 & 130 & 31 & 45 & Có nguy cơ; confidence $62.07\%$ \\ \hline
+3 & 190 & 40 & 60 & Có nguy cơ; confidence $82.76\%$ \\ \hline
+\end{tabular}
+\caption{Ba ca kiểm thử được lưu trong notebook Diabetes}
+\label{tab:diabetes_demo_cases}
+\end{table}
+
+\sourcecodefigure
+{images/src_diabetes_api_knowledge_graph.png}
+{Mã nguồn API dự đoán và tích hợp Knowledge Graph của Diabetes}
+{fig:src_diabetes_api_kg}
+
+\subsection{Hạn chế và hướng cải tiến}
+Kết quả cho thấy pipeline hoạt động trên tập test giữ kín. Tuy nhiên, mô hình
+chỉ phục vụ mục đích học tập và không thay thế chẩn đoán. Một số hạn chế gồm:
+\begin{itemize}[leftmargin=1.5em]
+    \item ba đặc trưng được chọn từ tương quan trên toàn bộ dữ liệu trước khi chia train/test, nên vẫn còn leakage ở bước chọn đặc trưng; đánh giá chặt hơn cần đặt việc chọn đặc trưng trong nested CV hoặc chỉ dùng train;
+    \item KNN được chọn bằng CV nhưng chỉ đạt Recall $59.26\%$ trên test và bỏ sót 22/54 mẫu dương;
+    \item tỷ lệ phiếu KNN chưa được hiệu chỉnh xác suất; các ngưỡng graph chỉ phục vụ giao diện giải thích;
+    \item chưa có tập kiểm thử ngoài độc lập, chưa đánh giá hiệu chỉnh xác suất và chưa tối ưu ngưỡng theo chi phí của False Negative.
+\end{itemize}
+Hướng cải tiến là nested cross-validation cho toàn bộ bước chọn đặc trưng/siêu
+tham số, đánh giá ROC-AUC và PR-AUC, hiệu chỉnh xác suất, tối ưu ngưỡng theo
+chi phí False Negative và kiểm chứng trên một quần thể độc lập.
+
+\newpage
+
+% =========================================================================
+% CHƯƠNG 3: HỆ THỐNG DỰ BÁO GIÁ NHÀ VIỆT NAM
+% =========================================================================
+\chapter{Hệ thống Dự báo Giá Nhà Việt Nam}
+
+\section{Quy trình Xây dựng và Đánh giá Mô hình Hồi quy}
+
+\subsection{Phát biểu Bài toán và Tập Dữ liệu}
+Mục tiêu là học hàm $f:\mathbb{R}^{10}\rightarrow\mathbb{R}$ để ước lượng
+\texttt{Price} (đơn vị: tỷ VNĐ) từ các thuộc tính vật lý và pháp lý của một
+bất động sản. Tệp \texttt{vietnam\_housing\_dataset.csv} ban đầu có 30,229
+quan sát và 12 cột, gồm \texttt{Address}, 10 thuộc tính mô tả và biến đích
+\texttt{Price}.
+
+\subsection{Tiền xử lý và Biểu diễn Dữ liệu}
+Quy trình trong notebook được thực hiện như sau:
+\begin{enumerate}[leftmargin=1.5em]
+    \item chuyển sáu biến số \texttt{Area}, \texttt{Frontage}, \texttt{Access Road}, \texttt{Floors}, \texttt{Bedrooms}, \texttt{Bathrooms} và biến đích \texttt{Price} về dạng số; loại dòng thiếu giá;
+    \item xác định rõ miền ứng dụng bằng điều kiện cố định $0<\texttt{Price}<10$ tỷ VNĐ, còn 29,743 quan sát. Đây không phải phân vị được học từ toàn dữ liệu;
+    \item loại \texttt{Address} khỏi mô hình hiện tại; dùng 6 biến số và 4 biến phân loại (hướng nhà, hướng ban công, pháp lý, nội thất);
+    \item chia dữ liệu thô $80\%/20\%$ với \texttt{random\_state=42}, thu được 23,794 mẫu train và 5,949 mẫu test trước khi học bất kỳ thống kê tiền xử lý nào;
+    \item chỉ trên train: học median cho biến số, mode và \texttt{LabelEncoder} cho biến phân loại, sau đó fit \texttt{StandardScaler}; áp dụng lại đúng các đối tượng này cho test. Nhãn chưa biết trong test/API được đưa về mode của cột.
+\end{enumerate}
+
+\sourcecodefigure
+{images/src_house_preprocessing.png}
+{Mã nguồn tách dữ liệu và tiền xử lý của House Price}
+{fig:src_house_preprocessing}
+
+\subsection{Phân tích ba biểu đồ phân phối}
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=\textwidth]{images/house_distributions.png}
+\caption{Phân phối giá, diện tích và số phòng ngủ sau tiền xử lý}
+\label{fig:week2_eda}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Giá nhà:} Do điều kiện lọc $\texttt{Price}<10$, biểu đồ chỉ mô tả phân khúc từ 1 đến 9.99 tỷ VNĐ. Phân phối trải trên nhiều mức giá và có các đỉnh cục bộ, phù hợp với bản chất giá tin đăng thường được làm tròn. Không thể dùng biểu đồ này để suy luận về phân khúc từ 10 tỷ trở lên.
+    \item \textbf{Diện tích:} Trung vị là 56~m$^2$, khoảng tứ phân vị từ 40 đến 80~m$^2$, trong khi trung bình là 68.12~m$^2$. Trung bình lớn hơn trung vị và đuôi kéo dài đến 595~m$^2$ cho thấy phân phối lệch phải; một số nhà diện tích lớn vẫn còn sau khi chỉ lọc ngoại lai theo giá.
+    \item \textbf{Số phòng ngủ:} Nhóm 3 phòng ngủ chiếm ưu thế, kế tiếp là 4 và 2 phòng ngủ; các mức từ 7 đến 9 rất hiếm. Sự mất cân bằng này khiến sai số trung bình toàn tập có thể che khuất chất lượng ở các nhóm nhà ít gặp, vì vậy nên báo cáo thêm sai số theo từng phân khúc.
+\end{enumerate}
+
+\subsection{Thiết kế Thực nghiệm với Năm Mô hình}
+Năm mô hình được huấn luyện trên cùng một tập train và đánh giá trên cùng một
+tập test: Linear Regression, Decision Tree, Random Forest với 100 cây,
+Gradient Boosting với 100 bộ ước lượng, và MLP Regressor có hai tầng ẩn
+$(64,32)$, tối đa 300 vòng lặp và early stopping. \texttt{DummyRegressor}
+luôn dự đoán giá trung bình train là baseline. Ngoài so sánh cuối trên hold-out,
+notebook thực hiện hai thí nghiệm 3-fold CV chỉ trên train:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Thực nghiệm 1 --- mô hình:} so sánh baseline và năm mô hình bằng MAE, MSE, RMSE, $R^2$, MAPE trên cùng 5,949 mẫu test;
+    \item \textbf{Thực nghiệm 2 --- siêu tham số:} Random Forest 50 cây với \texttt{max\_depth} bằng 5, 10 và \texttt{None}; tiêu chí là CV RMSE;
+    \item \textbf{Thực nghiệm 3 --- biểu diễn:} giữ nguyên OLS và fold, so sánh dữ liệu chưa chuẩn hóa với pipeline có \texttt{StandardScaler}.
+\end{enumerate}
+
+\sourcecodefigure
+{images/src_house_training.png}
+{Mã nguồn baseline và năm mô hình hồi quy}
+{fig:src_house_training}
+
+\sourcecodefigure
+{images/src_house_evaluation.png}
+{Mã nguồn đánh giá và lựa chọn mô hình House Price}
+{fig:src_house_evaluation}
+
+\subsection{Kết quả và Lựa chọn Mô hình}
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|
+    >{\raggedright\arraybackslash}X|
+    *{5}{>{\centering\arraybackslash}p{1.9cm}|}}
+\hline
+\textbf{Mô hình} & \textbf{MAE (tỷ) $\downarrow$} & \textbf{MSE $\downarrow$} & \textbf{RMSE (tỷ) $\downarrow$} & \textbf{$R^2$ $\uparrow$} & \textbf{MAPE (\%) $\downarrow$} \\ \hline
+Baseline (Mean) & 1.8140 & 4.7011 & 2.1682 & -0.0010 & 43.4280 \\ \hline
+Linear Regression & 1.5824 & 3.7621 & 1.9396 & 0.1989 & 36.2675 \\ \hline
+Decision Tree & 1.7662 & 5.5361 & 2.3529 & -0.1789 & 38.4069 \\ \hline
+Random Forest & \textbf{1.4124} & 3.3020 & 1.8171 & 0.2969 & \textbf{31.5998} \\ \hline
+\textbf{Gradient Boosting $\star$} & 1.4299 & \textbf{3.1759} & \textbf{1.7821} & \textbf{0.3237} & 32.4699 \\ \hline
+MLP Regressor & 1.4443 & 3.2506 & 1.8029 & 0.3078 & 32.3189 \\ \hline
+\end{tabularx}
+\caption{Kết quả baseline và năm mô hình trên 5,949 quan sát của tập test}
+\label{tab:week2_results}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics[width=\textwidth]{images/house_model_comparison.png}
+\caption{So sánh baseline và năm mô hình theo năm độ đo hồi quy}
+\label{fig:week2_eval}
+\end{figure}
+
+Hình \ref{fig:week2_eval} cho thấy các mô hình tổ hợp có kết quả tốt hơn
+baseline và Linear Regression trên phần lớn độ đo. Gradient Boosting có RMSE thấp nhất
+(1.7821 tỷ), MSE thấp nhất (3.1759) và $R^2$ cao nhất (0.3237), nên notebook
+đóng gói mô hình này theo tiêu chí RMSE. Random Forest tốt nhất theo MAE
+(1.4124 tỷ) và MAPE (31.60\%), vì vậy ``tốt nhất'' phụ thuộc mục tiêu đo lường.
+Decision Tree có $R^2=-0.1789$, kém cả baseline mean, thể hiện overfitting của
+cây đơn không giới hạn độ sâu.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{max\_depth} & \textbf{CV RMSE mean} & \textbf{CV RMSE std} \\ \hline
+5 & 1.8303 & 0.0220 \\ \hline
+\textbf{10} & \textbf{1.7753} & 0.0206 \\ \hline
+None & 1.8435 & \textbf{0.0104} \\ \hline
+\end{tabular}
+\caption{Thực nghiệm 2: ảnh hưởng độ sâu Random Forest trên train 3-fold CV}
+\label{tab:house_depth_cv}
+\end{table}
+
+Độ sâu 10 đạt RMSE trung bình thấp nhất. Độ sâu 5 còn underfit, trong khi cây
+không giới hạn độ sâu làm RMSE tăng trở lại. Thí nghiệm dùng Random Forest 50
+cây và chỉ cho thấy ảnh hưởng của \texttt{max\_depth}; mô hình trong bảng test
+dùng cấu hình 100 cây.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Biểu diễn cho Linear Regression} & \textbf{CV RMSE mean} & \textbf{CV RMSE std} \\ \hline
+Unscaled & 1.9305 & 0.0126 \\ \hline
+Standardized & 1.9305 & 0.0126 \\ \hline
+\end{tabular}
+\caption{Thực nghiệm 3: OLS trước và sau chuẩn hóa trên cùng train-CV}
+\label{tab:house_representation}
+\end{table}
+
+Hai dòng bằng nhau vì OLS không điều chuẩn gần như bất biến đối với phép đổi
+tỷ lệ tuyến tính khả nghịch: hệ số thay đổi nhưng dự đoán không đổi đáng kể.
+Chuẩn hóa vẫn cần thiết cho MLP và giúp một pipeline dùng chung ổn định hơn.
+
+\subsection{Đóng gói và Triển khai Mô hình}
+Gradient Boosting cùng scaler, danh sách đặc trưng, các giá trị điền khuyết và
+các LabelEncoder được lưu trong \texttt{house\_price\_model.joblib}. Ứng dụng
+\texttt{house\_predictions\_app.py} tái sử dụng đúng các đối tượng này, thay
+giá trị thiếu bằng thống kê train, đưa nhãn chưa biết về mode của cột, chuẩn
+hóa đầu vào rồi trả dự đoán qua \texttt{POST /predict}. Endpoint
+\texttt{GET /health} cho biết trạng thái dịch vụ và tên mô hình đang nạp;
+\texttt{GET /knowledge/catalog} công bố ontology của lớp giải thích.
+
+\subsection{Knowledge Graph, tài chính minh họa và ba ca kiểm thử}
+Mỗi kết quả định giá được gắn với graph gồm bất động sản, vị trí, định giá,
+năm nhóm tiện ích cần kiểm tra và kịch bản tài chính minh họa. Với ca nhà
+60~m$^2$, 3 tầng tại Dịch Vọng--Cầu Giấy--Hà Nội, graph có 9 nodes và 8 edges;
+giá dự đoán 4.91 tỷ, tương đương 81.82 triệu đồng/m$^2$. Vị trí không phải đặc
+trưng của model hiện tại và hệ thống không gán khoảng cách tiện ích khi chưa có
+tọa độ. Kịch bản vay mặc định giả định LTV $70\%$, lãi suất năm $8\%$, thời
+hạn 20 năm; đây không phải báo giá ngân hàng.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Ca} & \textbf{Diện tích (m$^2$)} & \textbf{Số tầng} & \textbf{Phòng ngủ} & \textbf{Giá API (tỷ VNĐ)} \\ \hline
+1 & 35 & 2 & 2 & 3.04 \\ \hline
+2 & 60 & 3 & 3 & 4.91 \\ \hline
+3 & 100 & 5 & 5 & 7.96 \\ \hline
+\end{tabular}
+\caption{Ba ca kiểm thử được lưu trong notebook House Price}
+\label{tab:house_demo_cases}
+\end{table}
+
+\sourcecodefigure
+{images/src_house_api_knowledge_graph.png}
+{Mã nguồn API định giá và tích hợp Knowledge Graph}
+{fig:src_house_api_kg}
+
+\subsection{Hạn chế và hướng cải tiến}
+$R^2=0.3237$ nghĩa là khoảng $32.37\%$ biến thiên giá trong tập test được giải
+thích bởi biểu diễn hiện tại; phần lớn biến thiên vẫn chưa được mô hình nắm
+bắt. Nguyên nhân quan trọng là \texttt{Address}---nguồn thông tin vị trí có ảnh
+hưởng mạnh đến giá---đã bị loại bỏ. Ngoài ra, LabelEncoder tạo ra thứ tự số
+không có ý nghĩa giữa các nhóm danh mục; bước lọc làm mô hình chỉ được kiểm
+chứng cho giá dưới 10 tỷ VNĐ. Gradient Boosting được chọn sau khi so sánh RMSE
+của nhiều mô hình trên test, vì vậy kết quả có thể chịu sai lệch do bước lựa
+chọn. Có thể khắc phục bằng tập validation riêng hoặc nested cross-validation.
+
+Hướng cải tiến phù hợp là tách tỉnh/thành, quận/huyện từ địa chỉ; mã hóa biến
+danh mục bằng One-Hot Encoding hoặc phương pháp có kiểm soát leakage; đánh giá
+bằng nested/repeated cross-validation; khảo sát biến đổi $\log(\texttt{Price})$; và
+báo cáo sai số theo khu vực, khoảng giá, diện tích. Một tập kiểm thử độc lập
+theo thời gian hoặc nguồn tin đăng khác là cần thiết trước khi dùng mô hình cho
+quyết định định giá thực tế.
+
+\newpage
+
+% =========================================================================
+% CHƯƠNG 4: TRIỂN KHAI WEB VÀ MOBILE
+% =========================================================================
+\chapter{Triển khai Hai Hệ thống trên Render}
+
+\section{Triển khai Diabetes Predictions trên Render}
+
+\section{Triển khai House Price Predictions trên Render}
+
+\section{Kiểm thử sau triển khai}
+
+\newpage
+
+% =========================================================================
+% KẾT LUẬN & HƯỚNG PHÁT TRIỂN
+% =========================================================================
+\chapter*{Kết Luận \& Hướng Phát Triển}
+\addcontentsline{toc}{chapter}{Kết Luận \& Hướng Phát Triển}
+
+Đồ án \textbf{Assignment 01} đã xây dựng hai hệ thống học có giám sát từ dữ
+liệu bảng, sau đó đóng gói mô hình và cung cấp API dự đoán:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Diabetes Predictions:} KNN với $K=29$ có accuracy 5-fold CV cao nhất trên train, đạt $0.7915$. Trên 154 mẫu test, KNN đạt accuracy $75.32\%$, Recall $59.26\%$ và F1 $0.6275$. Decision Tree có accuracy test cao hơn nhưng không được dùng để thay đổi lựa chọn đã thực hiện trên train.
+    \item \textbf{House Price Predictions:} Gradient Boosting được đóng gói theo RMSE test thấp nhất $1.7821$ tỷ VNĐ và $R^2=0.3237$; Random Forest tốt hơn theo MAE $1.4124$ tỷ và MAPE $31.60\%$. Hai thí nghiệm bổ sung đã làm rõ ảnh hưởng của độ sâu Random Forest và tính bất biến theo scale của OLS.
+    \item \textbf{Knowledge Graph:} cả hai API đều trả ontology và graph động. Diabetes liên kết hồ sơ--chỉ số--nguy cơ--hành động an toàn; House Price liên kết bất động sản--vị trí--định giá--tiện ích cần kiểm tra--kịch bản tài chính minh họa.
+\end{enumerate}
+
+Hai hệ thống hiện phù hợp với mục đích học tập, chưa nên dùng cho quyết định y
+tế hoặc tài chính. Với Diabetes, các bước tiếp theo là đưa việc chọn đặc trưng
+vào cross-validation, hiệu chỉnh xác suất và cải thiện Recall. Với House Price,
+cần bổ sung thông tin vị trí, thay cách mã hóa danh mục và đánh giá theo khu vực
+hoặc thời gian. Phần Render sẽ được cập nhật sau khi hai dịch vụ có URL công
+khai và được kiểm thử lại.
+
+% =========================================================================
+% TÀI LIỆU THAM KHẢO
+% =========================================================================
+\chapter*{Tài Liệu Tham Khảo}
+\addcontentsline{toc}{chapter}{Tài Liệu Tham Khảo}
+
+\begin{enumerate}[leftmargin=2em]
+    \item Trần Đình Quế (2026), \textit{Slide 01 \& Assignment 01: Intelligent System Development}, Học viện Công nghệ Bưu chính Viễn thông (PTIT).
+    \item National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK), \textit{Pima Indians Diabetes Database}; bản dữ liệu sử dụng trong \href{https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database}{Kaggle Datasets}.
+    \item Cover, T. M., \& Hart, P. E. (1967). \textit{Nearest Neighbor Pattern Classification}. IEEE Transactions on Information Theory, 13(1), 21--27.
+    \item Breiman, L. (2001). \textit{Random Forests}. Machine Learning, 45(1), 5--32.
+    \item Friedman, J. H. (2001). \textit{Greedy Function Approximation: A Gradient Boosting Machine}. The Annals of Statistics, 29(5), 1189--1232.
+    \item Cortes, C., \& Vapnik, V. (1995). \textit{Support-vector Networks}. Machine Learning, 20(3), 273--297.
+    \item Pedregosa, F., et al. (2011). \textit{Scikit-learn: Machine Learning in Python}. Journal of Machine Learning Research, 12, 2825--2830.
+    \item Tệp \texttt{vietnam\_housing\_dataset.csv}, \textit{House Price Prediction Dataset Vietnam -- 2024}, được lưu kèm dự án và dùng nhất quán trong notebook House Price.
+\end{enumerate}
+
+\end{document}
